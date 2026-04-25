@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BSD Calculator — FinGroup</title>
+<link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --teal:       #447F8B;
+    --teal-dark:  #355f69;
+    --teal-light: #d6ecef;
+    --teal-pale:  #eef6f8;
+    --grey-dark:  #515151;
+    --grey-mid:   #3D3D3D;
+    --grey-light: #f4f4f4;
+    --grey-border:#e0e0e0;
+    --white:      #ffffff;
+    --text-body:  #515151;
+    --text-muted: #8a9099;
+    --shadow-sm:  0 2px 8px rgba(68,127,139,0.08);
+    --shadow-md:  0 6px 24px rgba(68,127,139,0.14);
+    --shadow-lg:  0 16px 48px rgba(68,127,139,0.18);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Albert Sans', sans-serif;
+    background: #f7f9fa;
+    color: var(--text-body);
+    min-height: 100vh;
+  }
+
+  /* ── Header ── */
+  .header {
+    background: var(--white);
+    border-bottom: 1px solid var(--grey-border);
+    padding: 0 24px;
+  }
+  .header-inner {
+    max-width: 860px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 0;
+  }
+  .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+  .logo-icon {
+    width: 36px; height: 36px;
+    background: var(--teal);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .logo-icon svg { width: 20px; height: 20px; }
+  .logo-text { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; line-height: 1; }
+  .logo-text .fin { color: var(--teal); }
+  .logo-text .group { color: var(--grey-dark); }
+  .logo-sub { font-size: 9.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); margin-top: 3px; display: block; }
+  .header-badge {
+    background: var(--teal-pale);
+    border: 1px solid var(--teal-light);
+    border-radius: 20px;
+    padding: 5px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--teal);
+    letter-spacing: 0.04em;
+  }
+
+  /* ── Hero ── */
+  .hero {
+    background: linear-gradient(135deg, var(--teal-dark) 0%, var(--teal) 60%, #5faebb 100%);
+    padding: 44px 24px 52px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: ''; position: absolute; top: -50px; right: -50px;
+    width: 220px; height: 220px; border-radius: 50%;
+    background: rgba(255,255,255,0.06);
+  }
+  .hero::after {
+    content: ''; position: absolute; bottom: -70px; left: -30px;
+    width: 180px; height: 180px; border-radius: 50%;
+    background: rgba(255,255,255,0.04);
+  }
+  .hero-pill {
+    display: inline-block;
+    background: rgba(255,255,255,0.15);
+    border-radius: 100px;
+    padding: 4px 14px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.9);
+    margin-bottom: 14px;
+  }
+  .hero h1 {
+    font-size: clamp(24px, 5vw, 36px);
+    font-weight: 800;
+    color: var(--white);
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+  .hero-sub { margin-top: 8px; color: rgba(255,255,255,0.72); font-size: 14px; }
+
+  /* ── Container ── */
+  .container { max-width: 860px; margin: 0 auto; padding: 32px 20px 64px; }
+
+  /* ── Toggle ── */
+  .toggle-wrap {
+    display: flex;
+    background: var(--white);
+    border: 1px solid var(--grey-border);
+    border-radius: 12px;
+    padding: 5px;
+    gap: 4px;
+    margin-bottom: 22px;
+    box-shadow: var(--shadow-sm);
+  }
+  .toggle-btn {
+    flex: 1; padding: 12px 16px; border: none; border-radius: 8px;
+    cursor: pointer; font-family: 'Albert Sans', sans-serif;
+    font-size: 14px; font-weight: 700;
+    transition: all 0.22s ease; background: transparent; color: var(--text-muted);
+  }
+  .toggle-btn.active {
+    background: var(--teal); color: var(--white);
+    box-shadow: 0 4px 14px rgba(68,127,139,0.32);
+  }
+  .toggle-btn:not(.active):hover { background: var(--teal-pale); color: var(--teal); }
+
+  /* ── Card ── */
+  .card {
+    background: var(--white);
+    border: 1px solid var(--grey-border);
+    border-radius: 16px;
+    padding: 28px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow-sm);
+  }
+  .card-title {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--teal);
+    margin-bottom: 18px; display: flex; align-items: center; gap: 8px;
+  }
+  .card-title::after { content: ''; flex: 1; height: 1px; background: var(--grey-border); }
+
+  /* ── Input ── */
+  .input-wrap { position: relative; margin-bottom: 8px; }
+  .input-prefix {
+    position: absolute; left: 18px; top: 50%; transform: translateY(-50%);
+    font-size: 22px; font-weight: 800; color: var(--teal);
+    pointer-events: none; z-index: 2; line-height: 1;
+  }
+  .price-input {
+    width: 100%;
+    background: var(--teal-pale);
+    border: 2px solid var(--teal-light);
+    border-radius: 12px;
+    padding: 16px 18px 16px 46px;
+    font-family: 'Albert Sans', sans-serif;
+    font-size: 30px; font-weight: 800;
+    color: var(--grey-mid); outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    -moz-appearance: textfield;
+    letter-spacing: -0.01em;
+  }
+  .price-input::-webkit-inner-spin-button,
+  .price-input::-webkit-outer-spin-button { -webkit-appearance: none; }
+  .price-input:focus {
+    border-color: var(--teal);
+    box-shadow: 0 0 0 3px rgba(68,127,139,0.12);
+    background: var(--white);
+  }
+  .price-input::placeholder { color: #c0d8dc; }
+  .helper { font-size: 12px; color: var(--text-muted); margin-top: 7px; padding-left: 2px; }
+
+  /* ── Quick ── */
+  .quick-label {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--text-muted); margin: 18px 0 10px;
+  }
+  .quick-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+  .quick-btn {
+    padding: 7px 16px; border-radius: 8px;
+    border: 1.5px solid var(--teal-light); background: var(--teal-pale);
+    color: var(--teal-dark); font-family: 'Albert Sans', sans-serif;
+    font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.18s;
+  }
+  .quick-btn:hover {
+    background: var(--teal); border-color: var(--teal); color: var(--white);
+    box-shadow: 0 3px 10px rgba(68,127,139,0.25);
+  }
+
+  /* ── Result ── */
+  .result-card {
+    background: linear-gradient(135deg, var(--teal-dark) 0%, var(--teal) 100%);
+    border-radius: 16px;
+    padding: 30px 28px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow-lg);
+    position: relative;
+    overflow: hidden;
+  }
+  .result-card::after {
+    content: ''; position: absolute; top: -40px; right: -40px;
+    width: 160px; height: 160px; border-radius: 50%;
+    background: rgba(255,255,255,0.06); pointer-events: none;
+  }
+  .result-label {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.12em;
+    text-transform: uppercase; color: rgba(255,255,255,0.7); margin-bottom: 8px;
+  }
+  .result-amount {
+    font-size: clamp(34px, 7vw, 52px); font-weight: 800;
+    color: var(--white); letter-spacing: -0.02em; line-height: 1.1;
+    transition: all 0.3s ease;
+  }
+  .result-meta {
+    display: flex; gap: 28px; margin-top: 18px; flex-wrap: wrap;
+    border-top: 1px solid rgba(255,255,255,0.15); padding-top: 16px;
+  }
+  .result-meta-item { display: flex; flex-direction: column; gap: 3px; }
+  .result-meta-label { font-size: 10px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.6); }
+  .result-meta-value { font-size: 16px; font-weight: 700; color: var(--white); }
+
+  /* ── Breakdown ── */
+  .breakdown-table { width: 100%; border-collapse: collapse; }
+  .breakdown-table th {
+    text-align: left; font-size: 10.5px; font-weight: 700;
+    letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted);
+    padding: 8px 10px; border-bottom: 2px solid var(--grey-border);
+  }
+  .breakdown-table th:last-child { text-align: right; }
+  .breakdown-table td {
+    padding: 13px 10px; font-size: 14px; color: var(--text-body);
+    border-bottom: 1px solid #f0f0f0; vertical-align: middle;
+  }
+  .breakdown-table td:last-child { text-align: right; }
+  .breakdown-table tr:last-child td { border-bottom: none; }
+  .band-name { font-weight: 600; color: var(--grey-mid); font-size: 14px; }
+  .band-bar-wrap { width: 100%; height: 4px; background: var(--grey-light); border-radius: 10px; overflow: hidden; margin-top: 5px; }
+  .band-bar { height: 100%; border-radius: 10px; background: linear-gradient(90deg, var(--teal), #70b8c5); transition: width 0.55s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .band-rate-pill {
+    display: inline-block; background: var(--teal-pale);
+    border: 1px solid var(--teal-light); border-radius: 6px;
+    padding: 3px 10px; font-size: 12px; font-weight: 700; color: var(--teal-dark);
+  }
+  .band-duty { font-weight: 800; color: var(--teal-dark); font-size: 15px; }
+  .band-taxable { color: var(--text-muted); font-size: 13px; }
+  .band-inactive td { opacity: 0.35; }
+
+  /* ── Footer ── */
+  .footer-wrap { background: var(--white); border-top: 1px solid var(--grey-border); padding: 20px 24px; text-align: center; }
+  .footer-inner { max-width: 860px; margin: 0 auto; font-size: 12px; color: var(--text-muted); line-height: 1.7; }
+  .footer-inner a { color: var(--teal); text-decoration: none; font-weight: 600; }
+  .footer-inner a:hover { text-decoration: underline; }
+
+  @media (max-width: 500px) {
+    .card, .result-card { padding: 18px; }
+    .price-input { font-size: 24px; }
+    .header-badge { display: none; }
+    .result-meta { gap: 16px; }
+    .breakdown-table th:nth-child(3), .breakdown-table td:nth-child(3) { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <a class="logo" href="#">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="12" cy="12" r="9" stroke="white" stroke-width="1.8"/>
+          <path d="M12 7v5l3 3" stroke="white" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="12" cy="12" r="1.5" fill="white"/>
+        </svg>
+      </div>
+      <div>
+        <div class="logo-text"><span class="fin">Fin</span><span class="group">Group</span></div>
+        <span class="logo-sub">The Healthcare Specialists</span>
+      </div>
+    </a>
+    <div class="header-badge">BSD Calculator</div>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="hero-pill">Singapore Property Tools</div>
+  <h1>Buyer's Stamp Duty Calculator</h1>
+  <p class="hero-sub">IRAS rates effective 15 Feb 2023 &nbsp;·&nbsp; Residential &amp; Non-Residential</p>
+</div>
+
+<div class="container">
+
+  <div class="toggle-wrap">
+    <button class="toggle-btn active" id="btn-res" onclick="setType('residential')">🏠 Residential Property</button>
+    <button class="toggle-btn" id="btn-nonres" onclick="setType('nonresidential')">🏢 Non-Residential Property</button>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Property Value</div>
+    <div class="input-wrap">
+      <span class="input-prefix">S$</span>
+      <input type="number" class="price-input" id="priceInput" placeholder="0" min="0" oninput="calculate()" />
+    </div>
+    <div class="helper">Enter the purchase price or market value of the property (whichever is higher)</div>
+    <div class="quick-label">Quick Select</div>
+    <div class="quick-btns">
+      <button class="quick-btn" onclick="setPrice(500000)">$500K</button>
+      <button class="quick-btn" onclick="setPrice(800000)">$800K</button>
+      <button class="quick-btn" onclick="setPrice(1000000)">$1M</button>
+      <button class="quick-btn" onclick="setPrice(1500000)">$1.5M</button>
+      <button class="quick-btn" onclick="setPrice(2000000)">$2M</button>
+      <button class="quick-btn" onclick="setPrice(3000000)">$3M</button>
+      <button class="quick-btn" onclick="setPrice(5000000)">$5M</button>
+      <button class="quick-btn" onclick="setPrice(10000000)">$10M</button>
+    </div>
+  </div>
+
+  <div class="result-card">
+    <div class="result-label">Buyer's Stamp Duty Payable</div>
+    <div class="result-amount" id="resultAmount">S$ 0</div>
+    <div class="result-meta">
+      <div class="result-meta-item">
+        <span class="result-meta-label">Effective Rate</span>
+        <span class="result-meta-value" id="effectiveRate">0.00%</span>
+      </div>
+      <div class="result-meta-item">
+        <span class="result-meta-label">Property Value</span>
+        <span class="result-meta-value" id="propValueDisplay">—</span>
+      </div>
+      <div class="result-meta-item">
+        <span class="result-meta-label">Property Type</span>
+        <span class="result-meta-value" id="typeDisplay">Residential</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Tax Band Breakdown</div>
+    <table class="breakdown-table">
+      <thead>
+        <tr>
+          <th>Tax Band</th>
+          <th>Rate</th>
+          <th>Taxable Amount</th>
+          <th>Duty</th>
+        </tr>
+      </thead>
+      <tbody id="breakdownBody"></tbody>
+    </table>
+  </div>
+
+</div>
+
+<div class="footer-wrap">
+  <div class="footer-inner">
+    For reference only. Always verify with the official
+    <a href="https://mytax.iras.gov.sg/ESVWeb/default.aspx?target=MSDBuyResidentialProperty" target="_blank">IRAS Residential BSD Calculator</a>
+    or
+    <a href="https://mytax.iras.gov.sg/ESVWeb/default.aspx?target=MSDBuyNonResidentialProperty" target="_blank">Non-Residential BSD Calculator</a>.
+    &nbsp;·&nbsp; © FinGroup — The Healthcare Specialists
+  </div>
+</div>
+
+<script>
+  let propertyType = 'residential';
+
+  const BANDS_RESIDENTIAL = [
+    { label: 'First $180,000',   limit: 180000,   rate: 0.01 },
+    { label: 'Next $180,000',    limit: 180000,   rate: 0.02 },
+    { label: 'Next $640,000',    limit: 640000,   rate: 0.03 },
+    { label: 'Next $500,000',    limit: 500000,   rate: 0.04 },
+    { label: 'Next $1,500,000',  limit: 1500000,  rate: 0.05 },
+    { label: 'Remaining Amount', limit: Infinity, rate: 0.06 },
+  ];
+
+  const BANDS_NONRESIDENTIAL = [
+    { label: 'First $180,000',   limit: 180000,   rate: 0.01 },
+    { label: 'Next $180,000',    limit: 180000,   rate: 0.02 },
+    { label: 'Next $640,000',    limit: 640000,   rate: 0.03 },
+    { label: 'Next $500,000',    limit: 500000,   rate: 0.04 },
+    { label: 'Remaining Amount', limit: Infinity, rate: 0.05 },
+  ];
+
+  function setType(type) {
+    propertyType = type;
+    document.getElementById('btn-res').classList.toggle('active', type === 'residential');
+    document.getElementById('btn-nonres').classList.toggle('active', type === 'nonresidential');
+    document.getElementById('typeDisplay').textContent = type === 'residential' ? 'Residential' : 'Non-Residential';
+    calculate();
+  }
+
+  function setPrice(val) {
+    document.getElementById('priceInput').value = val;
+    calculate();
+  }
+
+  function fmt(n) { return 'S$ ' + Math.round(n).toLocaleString('en-SG'); }
+
+  function calculate() {
+    const raw = parseFloat(document.getElementById('priceInput').value) || 0;
+    const bands = propertyType === 'residential' ? BANDS_RESIDENTIAL : BANDS_NONRESIDENTIAL;
+
+    let remaining = raw, totalDuty = 0;
+    const rows = [];
+
+    for (const band of bands) {
+      const taxable = Math.min(remaining, band.limit === Infinity ? remaining : band.limit);
+      const duty = taxable * band.rate;
+      rows.push({ label: band.label, rate: band.rate, taxable, duty, active: taxable > 0 });
+      remaining -= taxable;
+      totalDuty += duty;
+      if (remaining <= 0) break;
+    }
+
+    for (let i = rows.length; i < bands.length; i++)
+      rows.push({ label: bands[i].label, rate: bands[i].rate, taxable: 0, duty: 0, active: false });
+
+    const effectiveRate = raw > 0 ? (totalDuty / raw * 100) : 0;
+    document.getElementById('resultAmount').textContent = raw > 0 ? fmt(totalDuty) : 'S$ 0';
+    document.getElementById('effectiveRate').textContent = effectiveRate.toFixed(2) + '%';
+    document.getElementById('propValueDisplay').textContent = raw > 0 ? fmt(raw) : '—';
+
+    const tbody = document.getElementById('breakdownBody');
+    tbody.innerHTML = '';
+    const maxDuty = Math.max(...rows.map(r => r.duty), 1);
+
+    rows.forEach(row => {
+      const tr = document.createElement('tr');
+      if (!row.active) tr.className = 'band-inactive';
+      const barPct = row.active ? Math.round((row.duty / maxDuty) * 100) : 0;
+      tr.innerHTML = `
+        <td>
+          <div class="band-name">${row.label}</div>
+          <div class="band-bar-wrap"><div class="band-bar" style="width:${barPct}%"></div></div>
+        </td>
+        <td><span class="band-rate-pill">${(row.rate * 100).toFixed(0)}%</span></td>
+        <td class="band-taxable">${row.active ? fmt(row.taxable) : '—'}</td>
+        <td class="band-duty">${row.active ? fmt(row.duty) : '—'}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  calculate();
+</script>
+</body>
+</html>
